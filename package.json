@@ -1,0 +1,23 @@
+{
+  "name": "simulador-porto",
+  "version": "0.3.0",
+  "description": "Simulador de porto de conteineres para caminhoneiro",
+  "author": "Autor",
+  "main": "main.js",
+  "scripts": { "start": "electron ." },
+  "dependencies": {
+    "@capacitor/android": "^6.1.0",
+    "@capacitor/cli": "^6.1.0",
+    "@capacitor/core": "^6.1.0",
+    "three": "0.128.0"
+  },
+  "devDependencies": { "electron": "^31.0.0", "electron-builder": "^24.13.3" },
+  "build": {
+    "appId": "br.com.portosim.jogo",
+    "productName": "Simulador Porto de Conteineres",
+    "files": ["main.js", "www/**"],
+    "directories": { "output": "dist" },
+    "win": { "target": "nsis" },
+    "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true }
+  }
+}
