@@ -1,0 +1,48 @@
+name: Build exe e apk
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: mkdir www && cp index.html www/
+        shell: bash
+      - run: npm install
+      - run: copy node_modules\three\build\three.min.js www\three.min.js
+        shell: cmd
+      - run: npx electron-builder --win --publish never
+      - uses: actions/upload-artifact@v4
+        with: { name: windows-exe, path: dist/*.exe }
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - run: mkdir www && cp index.html www/
+      - run: npm install
+      - run: cp node_modules/three/build/three.min.js www/three.min.js
+      - run: npx cap add android
+      - run: sed -i 's/<activity /<activity android:screenOrientation="landscape" /' android/app/src/main/AndroidManifest.xml
+      - run: npx cap sync android
+      - run: cd android && chmod +x gradlew && ./gradlew assembleDebug
+      - run: cp android/app/build/outputs/apk/debug/app-debug.apk Simulador-Porto.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: android-apk, path: Simulador-Porto.apk }
+  release:
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: [windows, android]
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: out }
+      - uses: softprops/action-gh-release@v2
+        with: { files: 'out/**/*' }
